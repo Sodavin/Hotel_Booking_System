@@ -49,7 +49,7 @@ namespace Hotel_Booking_System
         private static string _connectionString = "";
         public static int ActivePort { get; private set; } = 3307;
         public static string ServerHost { get; set; } = "localhost";
-        public static string DatabaseName { get; set; } = "grandstay_hotel";
+        public static string DatabaseName { get; set; } = "booking_system_db";
         public static string UserId { get; set; } = "root";
         public static string Password { get; set; } = "";
         public static bool IsConnected { get; private set; } = false;
@@ -179,7 +179,7 @@ namespace Hotel_Booking_System
                         rooms_count INT NOT NULL DEFAULT 1,
                         total_amount DECIMAL(10,2) NOT NULL,
                         booking_status VARCHAR(30) NOT NULL DEFAULT 'Confirmed',
-                        booking_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+                        booking_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                         INDEX idx_user_id (user_id),
                         INDEX idx_room_id (room_id)
                     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
@@ -285,9 +285,9 @@ namespace Hotel_Booking_System
                 int roomId = objRoomId != null ? Convert.ToInt32(objRoomId) : 1;
 
                 string insertBooking = @"
-                    INSERT INTO bookings (booking_ref, user_id, room_id, guest_name, guest_email, guest_phone, check_in_date, check_out_date, total_nights, adults_count, children_count, rooms_count, total_amount, booking_status) 
+                    INSERT INTO bookings (booking_ref, user_id, room_id, guest_name, guest_email, guest_phone, check_in_date, check_out_date, total_nights, adults_count, children_count, rooms_count, total_amount, booking_status, booking_date) 
                     VALUES 
-                    ('GST-2026-8941', 2, @roomId, 'John Doe', 'john@example.com', '+855 12 345 678', CURDATE(), DATE_ADD(CURDATE(), INTERVAL 3 DAY), 3, 2, 0, 1, 1140.00, 'Checked-In');
+                    ('GST-2026-8941', 2, @roomId, 'John Doe', 'john@example.com', '+855 12 345 678', CURDATE(), DATE_ADD(CURDATE(), INTERVAL 3 DAY), 3, 2, 0, 1, 1140.00, 'Checked-In', NOW());
                     SELECT LAST_INSERT_ID();";
 
                 int newBookingId;
@@ -481,6 +481,117 @@ namespace Hotel_Booking_System
             }
             catch { }
             return list;
+        }
+
+        public static List<RoomItem> GetFallbackRooms()
+        {
+            return new List<RoomItem>
+            {
+                new RoomItem { Id = 1, RoomNumber = "PP-101", RoomName = "Premier Mekong Riverview Suite", RoomType = "Suite", Destination = "Phnom Penh", PricePerNight = 185m, MaxAdults = 2, MaxChildren = 1, Amenities = "WiFi, Pool, AC, Balcony, River View, Breakfast", Status = "Available", Description = "Panoramic views overlooking the Tonle Sap and Mekong rivers with private sunrise balcony." },
+                new RoomItem { Id = 2, RoomNumber = "PP-102", RoomName = "Deluxe Urban King Room", RoomType = "Deluxe", Destination = "Phnom Penh", PricePerNight = 115m, MaxAdults = 2, MaxChildren = 0, Amenities = "WiFi, AC, City View, Smart TV, Rainfall Shower", Status = "Available", Description = "Sophisticated urban sanctuary in the heart of Phnom Penh near the Royal Palace." },
+                new RoomItem { Id = 3, RoomNumber = "PP-103", RoomName = "Grand Presidential Penthouse", RoomType = "Presidential", Destination = "Phnom Penh", PricePerNight = 460m, MaxAdults = 4, MaxChildren = 2, Amenities = "WiFi, Infinity Pool, Jacuzzi, Private Butler, Lounge", Status = "Available", Description = "Ultra-luxurious multi-room penthouse with dedicated concierge and personal bar." },
+                new RoomItem { Id = 4, RoomNumber = "SR-201", RoomName = "Angkor Heritage Garden Villa", RoomType = "Suite", Destination = "Siem Reap", PricePerNight = 230m, MaxAdults = 3, MaxChildren = 2, Amenities = "WiFi, Private Garden, Pool, AC, Temple Shuttles", Status = "Available", Description = "Secluded tropical villa surrounded by lush flora, minutes away from Angkor Wat." },
+                new RoomItem { Id = 5, RoomNumber = "SR-202", RoomName = "Khmer Silk Deluxe Suite", RoomType = "Deluxe", Destination = "Siem Reap", PricePerNight = 135m, MaxAdults = 2, MaxChildren = 1, Amenities = "WiFi, AC, Silk Bathrobes, Bathtub, Garden View", Status = "Available", Description = "Hand-woven Khmer silk decor, oversized marble bathtub, and tranquil pool views." },
+                new RoomItem { Id = 7, RoomNumber = "SHV-301", RoomName = "Oceanfront Sunset Bungalow", RoomType = "Suite", Destination = "Sihanoukville", PricePerNight = 215m, MaxAdults = 2, MaxChildren = 1, Amenities = "WiFi, Beachfront Access, Sea View, Balcony, AC", Status = "Available", Description = "Steps away from turquoise waves with uninterrupted sunset views over the Gulf of Thailand." },
+                new RoomItem { Id = 8, RoomNumber = "SHV-302", RoomName = "Island Azure Deluxe", RoomType = "Deluxe", Destination = "Sihanoukville", PricePerNight = 125m, MaxAdults = 2, MaxChildren = 1, Amenities = "WiFi, Swimming Pool, Ocean View, Breakfast Included", Status = "Available", Description = "Modern coastal elegance featuring private balcony and salt-water pool access." },
+                new RoomItem { Id = 9, RoomNumber = "KPT-401", RoomName = "Riverside Plantation Suite", RoomType = "Suite", Destination = "Kampot", PricePerNight = 145m, MaxAdults = 2, MaxChildren = 1, Amenities = "WiFi, Riverfront Deck, AC, Mountain View, Kayak Access", Status = "Available", Description = "Perched on the tranquil Praek Tuek Chhu river facing the misty Bokor Mountain ridge." },
+                new RoomItem { Id = 10, RoomNumber = "KPT-402", RoomName = "Bokor Mist Chalet", RoomType = "Standard", Destination = "Kampot", PricePerNight = 90m, MaxAdults = 2, MaxChildren = 0, Amenities = "WiFi, AC, Balcony, Espresso Machine, Garden View", Status = "Available", Description = "Cozy wooden chalet designed for serene mountain retreats and Kampot pepper tours." },
+                new RoomItem { Id = 11, RoomNumber = "BTB-501", RoomName = "Colonial Heritage Residence", RoomType = "Deluxe", Destination = "Battambang", PricePerNight = 110m, MaxAdults = 2, MaxChildren = 1, Amenities = "WiFi, High Ceilings, Teak Wood, AC, Pool, Breakfast", Status = "Available", Description = "Restored 1920s French colonial architecture with high timber ceilings and courtyard pool." },
+                new RoomItem { Id = 12, RoomNumber = "KEP-601", RoomName = "Crab Market Oceanview Villa", RoomType = "Suite", Destination = "Kep", PricePerNight = 165m, MaxAdults = 3, MaxChildren = 1, Amenities = "WiFi, Ocean View, Sunset Terrace, Seafood Voucher", Status = "Available", Description = "Overlooking the Gulf of Thailand and Phu Quoc island with fresh seafood room service." }
+            };
+        }
+
+        public static List<RoomItem> SearchAvailableRooms(
+            string destination,
+            DateTime? checkIn,
+            DateTime? checkOut,
+            int adults,
+            int children)
+        {
+            var list = new List<RoomItem>();
+            bool filterDest = !string.IsNullOrWhiteSpace(destination)
+                && !destination.Equals("Select Location", StringComparison.OrdinalIgnoreCase)
+                && !destination.Equals("All Destinations", StringComparison.OrdinalIgnoreCase)
+                && !destination.Equals("All Locations", StringComparison.OrdinalIgnoreCase);
+
+            bool hasDateRange = checkIn.HasValue && checkOut.HasValue && checkOut.Value.Date > checkIn.Value.Date;
+
+            try
+            {
+                using var conn = GetConnection();
+                conn.Open();
+
+                string query = @"
+                    SELECT r.id, r.room_number, r.room_name, r.room_type, r.destination, r.price_per_night,
+                           r.max_adults, r.max_children, r.amenities, r.status, r.description
+                    FROM rooms r
+                    WHERE r.status = 'Available'
+                      AND r.max_adults >= @adults
+                      AND r.max_children >= @children";
+
+                if (filterDest)
+                {
+                    query += " AND LOWER(r.destination) LIKE LOWER(@destination)";
+                }
+
+                if (hasDateRange)
+                {
+                    query += @"
+                      AND NOT EXISTS (
+                          SELECT 1 FROM bookings b
+                          WHERE b.room_id = r.id
+                            AND b.booking_status IN ('Confirmed', 'Checked In', 'Checked-In')
+                            AND b.check_in_date < @checkOut
+                            AND b.check_out_date > @checkIn
+                      )";
+                }
+
+                query += " ORDER BY r.price_per_night ASC;";
+
+                using var cmd = new MySqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@adults", Math.Max(1, adults));
+                cmd.Parameters.AddWithValue("@children", Math.Max(0, children));
+                if (filterDest)
+                {
+                    cmd.Parameters.AddWithValue("@destination", $"%{destination.Trim()}%");
+                }
+                if (hasDateRange)
+                {
+                    cmd.Parameters.AddWithValue("@checkIn", checkIn!.Value.Date);
+                    cmd.Parameters.AddWithValue("@checkOut", checkOut!.Value.Date);
+                }
+
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    list.Add(new RoomItem
+                    {
+                        Id = reader.GetInt32("id"),
+                        RoomNumber = reader.GetString("room_number"),
+                        RoomName = reader.GetString("room_name"),
+                        RoomType = reader.GetString("room_type"),
+                        Destination = reader.GetString("destination"),
+                        PricePerNight = reader.GetDecimal("price_per_night"),
+                        MaxAdults = reader.GetInt32("max_adults"),
+                        MaxChildren = reader.GetInt32("max_children"),
+                        Amenities = reader.IsDBNull(reader.GetOrdinal("amenities")) ? "" : reader.GetString("amenities"),
+                        Status = reader.GetString("status"),
+                        Description = reader.IsDBNull(reader.GetOrdinal("description")) ? "" : reader.GetString("description")
+                    });
+                }
+
+                return list;
+            }
+            catch
+            {
+                // Offline fallback filter
+                return GetFallbackRooms()
+                    .Where(r => r.Status == "Available")
+                    .Where(r => r.MaxAdults >= Math.Max(1, adults) && r.MaxChildren >= Math.Max(0, children))
+                    .Where(r => !filterDest || r.Destination.Contains(destination.Trim(), StringComparison.OrdinalIgnoreCase))
+                    .OrderBy(r => r.PricePerNight)
+                    .ToList();
+            }
         }
 
         public static DataTable GetAllRoomsTable()
@@ -692,41 +803,188 @@ namespace Hotel_Booking_System
         // BOOKINGS QUERIES & CRUD
         // ==========================================
 
-        public static DataTable GetBookingsForUser(int userId, string email)
+        private static readonly List<BookingItem> _offlineBookings = new List<BookingItem>();
+
+        public static DataTable GetBookingsForUser(int userId, string email, IEnumerable<string>? sessionRefs = null)
+        {
+            return QueryCustomerBookings(userId > 0 ? userId : null, email, sessionRefs, null);
+        }
+
+        public static DataTable SearchGuestBookings(string emailOrRef, IEnumerable<string>? sessionRefs = null)
+        {
+            return QueryCustomerBookings(null, null, sessionRefs, emailOrRef);
+        }
+
+        private static DataTable QueryCustomerBookings(
+            int? userId,
+            string? email,
+            IEnumerable<string>? sessionRefs,
+            string? guestLookup)
         {
             var dt = new DataTable();
+            var refList = (sessionRefs ?? Enumerable.Empty<string>())
+                .Where(r => !string.IsNullOrWhiteSpace(r))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            string lookup = (guestLookup ?? "").Trim();
+
             try
             {
                 using var conn = GetConnection();
                 conn.Open();
 
-                string query = @"
+                var conditions = new List<string>();
+                if (userId.HasValue && userId.Value > 0)
+                    conditions.Add("b.user_id = @userId");
+                if (!string.IsNullOrWhiteSpace(email))
+                    conditions.Add("LOWER(b.guest_email) = LOWER(@email)");
+                if (!string.IsNullOrWhiteSpace(lookup))
+                    conditions.Add("(LOWER(b.booking_ref) = LOWER(@lookup) OR LOWER(b.guest_email) = LOWER(@lookup))");
+
+                if (refList.Count > 0)
+                {
+                    var refParams = refList.Select((_, i) => $"@ref{i}").ToList();
+                    conditions.Add($"b.booking_ref IN ({string.Join(", ", refParams)})");
+                }
+
+                if (conditions.Count == 0)
+                    return dt;
+
+                string query = $@"
                     SELECT 
                         b.id AS BookingId,
                         b.booking_ref AS 'Booking Ref',
+                        b.guest_name AS 'Guest',
                         r.room_name AS 'Room Name',
                         r.destination AS 'Destination',
-                        b.check_in_date AS 'Check In',
-                        b.check_out_date AS 'Check Out',
+                        DATE_FORMAT(b.check_in_date, '%b %d, %Y') AS 'Check In',
+                        DATE_FORMAT(b.check_out_date, '%b %d, %Y') AS 'Check Out',
                         b.total_nights AS 'Nights',
                         b.total_amount AS 'Total ($)',
+                        IFNULL(p.payment_method, 'ABA KHQR') AS 'Payment',
                         b.booking_status AS 'Status',
-                        b.booking_date AS 'Booked On'
+                        DATE_FORMAT(COALESCE(b.booking_date, NOW()), '%b %d, %Y %H:%i') AS 'Booked On'
                     FROM bookings b
                     JOIN rooms r ON b.room_id = r.id
-                    WHERE b.user_id = @userId OR b.guest_email = @email
+                    LEFT JOIN payments p ON p.id = (
+                        SELECT MAX(p2.id) FROM payments p2 WHERE p2.booking_id = b.id
+                    )
+                    WHERE {string.Join(" OR ", conditions)}
                     ORDER BY b.id DESC;";
 
                 using var adapter = new MySqlDataAdapter(query, conn);
                 if (adapter.SelectCommand != null)
                 {
-                    adapter.SelectCommand.Parameters.AddWithValue("@userId", userId);
-                    adapter.SelectCommand.Parameters.AddWithValue("@email", email);
+                    if (userId.HasValue && userId.Value > 0)
+                        adapter.SelectCommand.Parameters.AddWithValue("@userId", userId.Value);
+                    if (!string.IsNullOrWhiteSpace(email))
+                        adapter.SelectCommand.Parameters.AddWithValue("@email", email.Trim());
+                    if (!string.IsNullOrWhiteSpace(lookup))
+                        adapter.SelectCommand.Parameters.AddWithValue("@lookup", lookup);
+                    for (int i = 0; i < refList.Count; i++)
+                        adapter.SelectCommand.Parameters.AddWithValue($"@ref{i}", refList[i]);
                 }
+
                 adapter.Fill(dt);
+                return dt;
             }
-            catch { }
+            catch
+            {
+                var matched = _offlineBookings.Where(x =>
+                    (userId.HasValue && userId.Value > 0 && x.UserId == userId.Value) ||
+                    (!string.IsNullOrWhiteSpace(email) && x.GuestEmail.Equals(email.Trim(), StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrWhiteSpace(lookup) && (x.BookingRef.Equals(lookup, StringComparison.OrdinalIgnoreCase) || x.GuestEmail.Equals(lookup, StringComparison.OrdinalIgnoreCase))) ||
+                    refList.Contains(x.BookingRef, StringComparer.OrdinalIgnoreCase)
+                ).ToList();
+
+                if (matched.Count > 0)
+                {
+                    dt.Columns.Add("BookingId", typeof(int));
+                    dt.Columns.Add("Booking Ref", typeof(string));
+                    dt.Columns.Add("Guest", typeof(string));
+                    dt.Columns.Add("Room Name", typeof(string));
+                    dt.Columns.Add("Destination", typeof(string));
+                    dt.Columns.Add("Check In", typeof(string));
+                    dt.Columns.Add("Check Out", typeof(string));
+                    dt.Columns.Add("Nights", typeof(int));
+                    dt.Columns.Add("Total ($)", typeof(decimal));
+                    dt.Columns.Add("Payment", typeof(string));
+                    dt.Columns.Add("Status", typeof(string));
+                    dt.Columns.Add("Booked On", typeof(string));
+
+                    foreach (var b in matched)
+                    {
+                        dt.Rows.Add(
+                            b.Id,
+                            b.BookingRef,
+                            b.GuestName,
+                            b.RoomName,
+                            b.Destination,
+                            b.CheckInDate.ToString("MMM dd, yyyy"),
+                            b.CheckOutDate.ToString("MMM dd, yyyy"),
+                            b.TotalNights,
+                            b.TotalAmount,
+                            b.PaymentMethod,
+                            b.BookingStatus,
+                            b.BookingDate.ToString("MMM dd, yyyy HH:mm"));
+                    }
+                }
+            }
             return dt;
+        }
+
+        public static BookingItem? GetBookingDetailsById(int bookingId)
+        {
+            try
+            {
+                using var conn = GetConnection();
+                conn.Open();
+                string query = @"
+                    SELECT b.*, r.room_name, r.room_number, r.destination,
+                           IFNULL(p.payment_method, 'ABA KHQR') AS payment_method,
+                           IFNULL(p.payment_status, 'Paid') AS payment_status
+                    FROM bookings b
+                    JOIN rooms r ON b.room_id = r.id
+                    LEFT JOIN payments p ON p.id = (SELECT MAX(p2.id) FROM payments p2 WHERE p2.booking_id = b.id)
+                    WHERE b.id = @id LIMIT 1;";
+
+                using var cmd = new MySqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@id", bookingId);
+                using var reader = cmd.ExecuteReader();
+                if (reader.Read())
+                {
+                    return new BookingItem
+                    {
+                        Id = reader.GetInt32("id"),
+                        BookingRef = reader.GetString("booking_ref"),
+                        UserId = reader.IsDBNull(reader.GetOrdinal("user_id")) ? null : reader.GetInt32("user_id"),
+                        RoomId = reader.GetInt32("room_id"),
+                        RoomName = reader.GetString("room_name"),
+                        RoomNumber = reader.GetString("room_number"),
+                        Destination = reader.GetString("destination"),
+                        GuestName = reader.GetString("guest_name"),
+                        GuestEmail = reader.GetString("guest_email"),
+                        GuestPhone = reader.IsDBNull(reader.GetOrdinal("guest_phone")) ? "" : reader.GetString("guest_phone"),
+                        CheckInDate = reader.GetDateTime("check_in_date"),
+                        CheckOutDate = reader.GetDateTime("check_out_date"),
+                        TotalNights = reader.GetInt32("total_nights"),
+                        AdultsCount = reader.GetInt32("adults_count"),
+                        ChildrenCount = reader.GetInt32("children_count"),
+                        RoomsCount = reader.GetInt32("rooms_count"),
+                        TotalAmount = reader.GetDecimal("total_amount"),
+                        BookingStatus = reader.GetString("booking_status"),
+                        BookingDate = reader.IsDBNull(reader.GetOrdinal("booking_date")) ? DateTime.Now : reader.GetDateTime("booking_date"),
+                        PaymentMethod = reader.GetString("payment_method"),
+                        PaymentStatus = reader.GetString("payment_status")
+                    };
+                }
+            }
+            catch
+            {
+                return _offlineBookings.FirstOrDefault(b => b.Id == bookingId);
+            }
+            return null;
         }
 
         public static DataTable GetAllBookingsTable()
@@ -777,6 +1035,12 @@ namespace Hotel_Booking_System
             }
             catch
             {
+                var off = _offlineBookings.FirstOrDefault(b => b.Id == bookingId);
+                if (off != null)
+                {
+                    off.BookingStatus = newStatus;
+                    return true;
+                }
                 return false;
             }
         }
@@ -810,9 +1074,9 @@ namespace Hotel_Booking_System
 
                 string insertBooking = @"
                     INSERT INTO bookings 
-                    (booking_ref, user_id, room_id, guest_name, guest_email, guest_phone, check_in_date, check_out_date, total_nights, adults_count, children_count, rooms_count, total_amount, booking_status)
+                    (booking_ref, user_id, room_id, guest_name, guest_email, guest_phone, check_in_date, check_out_date, total_nights, adults_count, children_count, rooms_count, total_amount, booking_status, booking_date)
                     VALUES 
-                    (@ref, @userId, @roomId, @guestName, @guestEmail, @guestPhone, @checkIn, @checkOut, @nights, @adults, @children, @rooms, @total, 'Confirmed');
+                    (@ref, @userId, @roomId, @guestName, @guestEmail, @guestPhone, @checkIn, @checkOut, @nights, @adults, @children, @rooms, @total, 'Confirmed', @bookedOn);
                     SELECT LAST_INSERT_ID();";
 
                 int bookingId;
@@ -831,6 +1095,7 @@ namespace Hotel_Booking_System
                     cmd.Parameters.AddWithValue("@children", children);
                     cmd.Parameters.AddWithValue("@rooms", roomsCount);
                     cmd.Parameters.AddWithValue("@total", totalAmount);
+                    cmd.Parameters.AddWithValue("@bookedOn", DateTime.Now);
 
                     bookingId = Convert.ToInt32(cmd.ExecuteScalar());
                 }
@@ -854,6 +1119,35 @@ namespace Hotel_Booking_System
             }
             catch (Exception ex)
             {
+                if (!IsConnected)
+                {
+                    var roomInfo = GetFallbackRooms().FirstOrDefault(r => r.Id == roomId);
+                    _offlineBookings.Insert(0, new BookingItem
+                    {
+                        Id = _offlineBookings.Count + 100,
+                        BookingRef = bookingRef,
+                        UserId = userId,
+                        RoomId = roomId,
+                        RoomName = roomInfo?.RoomName ?? "Luxury Suite",
+                        RoomNumber = roomInfo?.RoomNumber ?? "GST-101",
+                        Destination = roomInfo?.Destination ?? "Cambodia",
+                        GuestName = guestName,
+                        GuestEmail = guestEmail,
+                        GuestPhone = guestPhone,
+                        CheckInDate = checkIn.Date,
+                        CheckOutDate = checkOut.Date,
+                        TotalNights = totalNights,
+                        AdultsCount = adults,
+                        ChildrenCount = children,
+                        RoomsCount = roomsCount,
+                        TotalAmount = totalAmount,
+                        BookingStatus = "Confirmed",
+                        BookingDate = DateTime.Now,
+                        PaymentMethod = paymentMethod,
+                        PaymentStatus = "Paid"
+                    });
+                    return true;
+                }
                 errorMessage = ex.Message;
                 return false;
             }

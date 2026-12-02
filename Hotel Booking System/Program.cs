@@ -11,6 +11,7 @@ namespace Hotel_Booking_System
             if (args.Length > 0 && args[0] == "--init-db")
             {
                 DatabaseHelper.InitializeDatabase();
+                Console.WriteLine($"Connected={DatabaseHelper.IsConnected};Port={DatabaseHelper.ActivePort};Db={DatabaseHelper.DatabaseName}");
                 return;
             }
 

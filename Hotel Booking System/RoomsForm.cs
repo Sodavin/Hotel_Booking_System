@@ -9,16 +9,6 @@ namespace Hotel_Booking_System
         [DllImport("user32.dll")]
         public static extern int SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam);
 
-        private class RoomItem
-        {
-            public string Name { get; set; } = "";
-            public string Location { get; set; } = "";
-            public string Type { get; set; } = "";
-            public decimal Price { get; set; }
-            public string Capacity { get; set; } = "";
-            public string Amenities { get; set; } = "";
-        }
-
         private List<RoomItem> allRooms = new List<RoomItem>();
 
         public RoomsForm()
@@ -49,27 +39,11 @@ namespace Hotel_Booking_System
             var dbRooms = DatabaseHelper.GetRooms();
             if (dbRooms.Count > 0)
             {
-                allRooms = dbRooms.Select(r => new RoomItem
-                {
-                    Name = r.RoomName,
-                    Location = r.Destination,
-                    Type = r.RoomType,
-                    Price = r.PricePerNight,
-                    Capacity = $"{r.MaxAdults} Adults{(r.MaxChildren > 0 ? $", {r.MaxChildren} Child" : "")}",
-                    Amenities = r.Amenities
-                }).ToList();
+                allRooms = dbRooms;
                 return;
             }
 
-            allRooms = new List<RoomItem>
-            {
-                new RoomItem { Name = "Grand Royal Riverfront Suite", Location = "Phnom Penh", Type = "Executive Suite", Price = 165, Capacity = "2 Adults, 1 Child", Amenities = "River View • King Bed • Free Breakfast • Infinity Pool" },
-                new RoomItem { Name = "Angkor Heritage Garden Villa", Location = "Siem Reap", Type = "Luxury Villa", Price = 195, Capacity = "3 Adults, 1 Child", Amenities = "Private Garden • Jacuzzi • Free Airport Transfer • Spa" },
-                new RoomItem { Name = "Sihanoukville Pearl Oceanfront", Location = "Sihanoukville", Type = "Deluxe Sea View", Price = 145, Capacity = "2 Adults", Amenities = "Balcony • Sunset View • Beach Access • Free Wi-Fi" },
-                new RoomItem { Name = "Bokor Mist Riverside Bungalow", Location = "Kampot", Type = "Deluxe Bungalow", Price = 95, Capacity = "2 Adults", Amenities = "Mountain View • Kayak Access • Fresh Pepper Dining" },
-                new RoomItem { Name = "Colonial Elegance Heritage Room", Location = "Battambang", Type = "Heritage Deluxe", Price = 85, Capacity = "2 Adults", Amenities = "French Colonial Architecture • King Bed • Bathtub" },
-                new RoomItem { Name = "Kep Crab Bay Tropical Villa", Location = "Kep", Type = "Ocean Villa", Price = 135, Capacity = "2 Adults, 2 Children", Amenities = "Seafood Terrace • Private Plunge Pool • Oceanfront" }
-            };
+            allRooms = DatabaseHelper.GetFallbackRooms();
         }
 
         private void FilterRooms()
@@ -81,8 +55,8 @@ namespace Hotel_Booking_System
             flpRoomsContainer.Controls.Clear();
 
             var filtered = allRooms.Where(r =>
-                (selectedLoc == "All Locations" || r.Location.Equals(selectedLoc, StringComparison.OrdinalIgnoreCase)) &&
-                (selectedType == "All Types" || r.Type.Contains(selectedType, StringComparison.OrdinalIgnoreCase))
+                (selectedLoc == "All Locations" || r.Destination.Equals(selectedLoc, StringComparison.OrdinalIgnoreCase)) &&
+                (selectedType == "All Types" || r.RoomType.Contains(selectedType, StringComparison.OrdinalIgnoreCase))
             ).ToList();
 
             lblResultCount.Text = $"Showing {filtered.Count} luxury accommodations";
@@ -107,7 +81,7 @@ namespace Hotel_Booking_System
 
             Label lblName = new Label
             {
-                Text = room.Name,
+                Text = room.RoomName,
                 Font = new Font("Segoe UI", 11.5F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(23, 45, 80),
                 Location = new Point(16, 14),
@@ -116,16 +90,17 @@ namespace Hotel_Booking_System
 
             Label lblLocType = new Label
             {
-                Text = $"📍 {room.Location}  •  🏷️ {room.Type}",
+                Text = $"📍 {room.Destination}  •  🏷️ {room.RoomType} ({room.RoomNumber})",
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(218, 140, 20),
                 Location = new Point(16, 45),
                 Size = new Size(430, 24)
             };
 
+            string capacity = $"{room.MaxAdults} Adults{(room.MaxChildren > 0 ? $", {room.MaxChildren} Child" : "")}";
             Label lblAmenities = new Label
             {
-                Text = $"✨ {room.Amenities}\n👥 {room.Capacity}",
+                Text = $"✨ {room.Amenities}\n👥 {capacity}",
                 Font = new Font("Segoe UI", 9F, FontStyle.Regular),
                 ForeColor = Color.DimGray,
                 Location = new Point(16, 75),
@@ -134,32 +109,35 @@ namespace Hotel_Booking_System
 
             Label lblPrice = new Label
             {
-                Text = $"${room.Price:F0} / night",
+                Text = $"${room.PricePerNight:F0} / night",
                 Font = new Font("Segoe UI", 13F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(23, 45, 80),
                 Location = new Point(16, 145),
                 Size = new Size(180, 35)
             };
 
+            bool isAvail = room.Status.Equals("Available", StringComparison.OrdinalIgnoreCase);
             Button btnSelect = new Button
             {
-                Text = "Book Room",
+                Text = isAvail ? "Book Room" : room.Status,
+                Enabled = isAvail,
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 ForeColor = Color.White,
-                BackColor = Color.FromArgb(23, 45, 80),
+                BackColor = isAvail ? Color.FromArgb(23, 45, 80) : Color.Gray,
                 FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand,
+                Cursor = isAvail ? Cursors.Hand : Cursors.Default,
                 Location = new Point(310, 140),
                 Size = new Size(135, 42)
             };
             btnSelect.FlatAppearance.BorderSize = 0;
             btnSelect.Click += (s, e) =>
             {
-                MessageBox.Show(
-                    $"You selected: {room.Name} ({room.Location})\nPrice: ${room.Price:F0}/night\n\nFull reservation checkout is scheduled for Step 4 & 5!",
-                    "Room Selected",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                using var checkout = new BookingCheckoutForm(room, DateTime.Today, DateTime.Today.AddDays(1), Math.Min(2, room.MaxAdults), 0);
+                if (checkout.ShowDialog(this) == DialogResult.OK)
+                {
+                    SeedRooms();
+                    FilterRooms();
+                }
             };
 
             card.Controls.Add(lblName);

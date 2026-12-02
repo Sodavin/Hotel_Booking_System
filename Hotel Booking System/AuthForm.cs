@@ -60,17 +60,25 @@ namespace Hotel_Booking_System
                     txtRegName.Focus();
                     break;
                 case 2:
-                    btnTabAdmin.BackColor = Color.FromArgb(23, 45, 80);
-                    btnTabAdmin.ForeColor = Color.White;
-                    pnlAdmin.Visible = true;
-                    txtAdminUser.Focus();
+                    // Admin dashboard temporarily disabled until further development
+                    btnTabSignIn.BackColor = Color.FromArgb(23, 45, 80);
+                    btnTabSignIn.ForeColor = Color.White;
+                    pnlSignIn.Visible = true;
+                    txtLoginEmail.Focus();
                     break;
             }
         }
 
         private void btnTabSignIn_Click(object sender, EventArgs e) => SelectTab(0);
         private void btnTabRegister_Click(object sender, EventArgs e) => SelectTab(1);
-        private void btnTabAdmin_Click(object sender, EventArgs e) => SelectTab(2);
+        private void btnTabAdmin_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show(
+                "The Admin Dashboard is currently under further development and temporarily unavailable.\n\nPlease check back in a future update.",
+                "Under Further Development",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
 
         private void chkShowLoginPass_CheckedChanged(object sender, EventArgs e)
         {
@@ -171,37 +179,14 @@ namespace Hotel_Booking_System
             }
         }
 
-        // --- Admin Login Action ---
+        // --- Admin Login Action (Under further development) ---
         private void btnDoAdminLogin_Click(object sender, EventArgs e)
         {
-            string email = txtAdminUser.Text.Trim();
-            string pass = txtAdminPass.Text.Trim();
-
-            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(pass))
-            {
-                MessageBox.Show("Please enter Admin credentials.", "Access Restricted", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            if (SessionManager.Authenticate(email, pass, "Admin", out var adminUser, out string err))
-            {
-                MessageBox.Show(
-                    $"Admin Authentication Verified.\nWelcome, {adminUser?.FullName}!",
-                    "Admin Access Granted",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
-
-                this.DialogResult = DialogResult.OK;
-                this.Close();
-
-                // Launch Admin Dashboard immediately
-                using var adminDashboard = new AdminDashboardForm();
-                adminDashboard.ShowDialog();
-            }
-            else
-            {
-                MessageBox.Show(err, "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            MessageBox.Show(
+                "The Admin Dashboard is currently under further development and temporarily unavailable.\n\nPlease check back in a future update.",
+                "Under Further Development",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
         }
     }
 }

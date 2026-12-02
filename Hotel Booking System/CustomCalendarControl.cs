@@ -66,6 +66,12 @@ namespace Hotel_Booking_System
         }
 
         [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public bool HasCheckIn => _checkIn.HasValue;
+
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public bool HasRange => _checkIn.HasValue && _checkOut.HasValue && _checkOut.Value > _checkIn.Value;
+
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public int TotalNights
         {
             get

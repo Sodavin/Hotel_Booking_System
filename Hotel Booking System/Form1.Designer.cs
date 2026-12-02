@@ -543,7 +543,7 @@ namespace Hotel_Booking_System
             // 
             // panel3
             // 
-            panel3.BackColor = SystemColors.InactiveBorder;
+            panel3.BackColor = Color.White;
             panel3.Location = new Point(835, 336);
             panel3.Margin = new Padding(3, 2, 3, 2);
             panel3.Name = "panel3";

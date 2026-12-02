@@ -18,6 +18,23 @@ namespace Hotel_Booking_System
         public static string CurrentUserEmail { get; private set; } = "";
         public static string CurrentUserRole { get; private set; } = ""; // "Customer" or "Admin"
 
+        // Track reservations created during the current session (including guest checkouts)
+        private static readonly List<string> _sessionBookingRefs = new List<string>();
+        public static IReadOnlyList<string> SessionBookingRefs => _sessionBookingRefs;
+        public static string LastGuestLookup { get; set; } = "";
+
+        public static void TrackSessionBooking(string bookingRef, string guestEmail)
+        {
+            if (!string.IsNullOrWhiteSpace(bookingRef) && !_sessionBookingRefs.Contains(bookingRef))
+            {
+                _sessionBookingRefs.Add(bookingRef);
+            }
+            if (!IsLoggedIn && !string.IsNullOrWhiteSpace(guestEmail))
+            {
+                LastGuestLookup = guestEmail.Trim();
+            }
+        }
+
         public static event Action? OnSessionChanged;
 
         // In-memory user database (Ready for database integration in Step 3)
