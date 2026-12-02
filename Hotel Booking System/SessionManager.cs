@@ -166,6 +166,51 @@ namespace Hotel_Booking_System
             OnSessionChanged?.Invoke();
         }
 
+        public static bool UpdateCurrentProfile(
+            string fullName,
+            string phone,
+            string? currentPassword,
+            string? newPassword,
+            out string errorMessage)
+        {
+            errorMessage = "";
+            if (!IsLoggedIn)
+            {
+                errorMessage = "No user is currently signed in.";
+                return false;
+            }
+
+            if (DatabaseHelper.IsConnected)
+            {
+                if (!DatabaseHelper.UpdateUserProfile(CurrentUserId, fullName, phone, currentPassword, newPassword, out errorMessage))
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                var memUser = registeredUsers.FirstOrDefault(u => u.Id == CurrentUserId || u.Email.Equals(CurrentUserEmail, StringComparison.OrdinalIgnoreCase));
+                if (memUser != null)
+                {
+                    if (!string.IsNullOrWhiteSpace(newPassword))
+                    {
+                        if (memUser.Password != currentPassword)
+                        {
+                            errorMessage = "Current password is incorrect.";
+                            return false;
+                        }
+                        memUser.Password = newPassword;
+                    }
+                    memUser.FullName = fullName.Trim();
+                    memUser.Phone = phone.Trim();
+                }
+            }
+
+            CurrentUserName = fullName.Trim();
+            OnSessionChanged?.Invoke();
+            return true;
+        }
+
         public static IReadOnlyList<UserAccount> GetAllUsers() => registeredUsers.AsReadOnly();
     }
 }

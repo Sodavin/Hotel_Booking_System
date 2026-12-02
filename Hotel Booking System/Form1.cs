@@ -26,11 +26,14 @@ namespace Hotel_Booking_System
         private Panel pnlHotelInfoStrip = null!;
 
         private Panel pnlResultsView = null!;
+        private Panel pnlResultsHeader = null!;
         private Label lblResultsTitle = null!;
         private Label lblResultsSubtitle = null!;
+        private ComboBox cmbTypeFilter = null!;
         private ComboBox cmbSortResults = null!;
         private Button btnBackOverview = null!;
         private FlowLayoutPanel flpSearchResults = null!;
+        private Label lblDbStatus = null!;
 
         private List<RoomItem> _currentResults = new List<RoomItem>();
         private DateTime _lastSearchCheckIn = DateTime.Today;
@@ -62,7 +65,15 @@ namespace Hotel_Booking_System
 
             // Subscribe to session authentication changes
             SessionManager.OnSessionChanged += UpdateUserSessionUI;
+            if (lblUserGreeting != null)
+            {
+                lblUserGreeting.Cursor = Cursors.Hand;
+                lblUserGreeting.Click += lblUserGreeting_Click;
+            }
             UpdateUserSessionUI();
+
+            // Initialize live DB connection indicator pill in top title bar
+            InitializeDbStatusIndicator();
 
             // Initialize panel3 informative welcome & search result views
             InitializePanel3Views();
@@ -743,7 +754,7 @@ namespace Hotel_Booking_System
             };
 
             // Top Results Header Bar
-            Panel pnlResultsHeader = new Panel
+            pnlResultsHeader = new Panel
             {
                 Dock = DockStyle.Top,
                 Height = 86,
@@ -759,10 +770,12 @@ namespace Hotel_Booking_System
             lblResultsTitle = new Label
             {
                 Text = "Available Rooms",
-                Font = new Font("Segoe UI", 13.5F, FontStyle.Bold),
+                Font = new Font("Segoe UI", 13F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(23, 45, 80),
-                Location = new Point(24, 12),
-                AutoSize = true
+                Location = new Point(22, 12),
+                Size = new Size(420, 30),
+                AutoEllipsis = true,
+                UseMnemonic = false
             };
 
             lblResultsSubtitle = new Label
@@ -770,8 +783,10 @@ namespace Hotel_Booking_System
                 Text = "Select a suite below to continue to booking.",
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Regular),
                 ForeColor = Color.FromArgb(43, 108, 176),
-                Location = new Point(24, 46),
-                AutoSize = true
+                Location = new Point(22, 46),
+                Size = new Size(420, 24),
+                AutoEllipsis = true,
+                UseMnemonic = false
             };
 
             btnBackOverview = new Button
@@ -782,9 +797,9 @@ namespace Hotel_Booking_System
                 BackColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand,
-                Size = new Size(130, 36),
+                Size = new Size(126, 36),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(pnlResultsHeader.Width - 152, 24)
+                Location = new Point(pnlResultsHeader.Width - 148, 24)
             };
             btnBackOverview.FlatAppearance.BorderColor = Color.FromArgb(200, 212, 228);
             btnBackOverview.Click += (s, e) => ShowWelcomeDashboard();
@@ -793,10 +808,10 @@ namespace Hotel_Booking_System
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Regular),
-                Size = new Size(280, 34),
-                DropDownWidth = 285,
+                Size = new Size(255, 34),
+                DropDownWidth = 265,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(pnlResultsHeader.Width - 444, 25)
+                Location = new Point(pnlResultsHeader.Width - 415, 25)
             };
             cmbSortResults.Items.AddRange(new object[]
             {
@@ -807,8 +822,31 @@ namespace Hotel_Booking_System
             cmbSortResults.SelectedIndex = 0;
             cmbSortResults.SelectedIndexChanged += (s, e) => RenderSearchResultCards();
 
+            cmbTypeFilter = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Regular),
+                Size = new Size(165, 34),
+                DropDownWidth = 175,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                Location = new Point(pnlResultsHeader.Width - 592, 25)
+            };
+            cmbTypeFilter.Items.AddRange(new object[]
+            {
+                "All Room Types",
+                "Standard",
+                "Deluxe",
+                "Suite",
+                "Executive",
+                "Presidential",
+                "Villa"
+            });
+            cmbTypeFilter.SelectedIndex = 0;
+            cmbTypeFilter.SelectedIndexChanged += (s, e) => RenderSearchResultCards();
+
             pnlResultsHeader.Controls.Add(lblResultsTitle);
             pnlResultsHeader.Controls.Add(lblResultsSubtitle);
+            pnlResultsHeader.Controls.Add(cmbTypeFilter);
             pnlResultsHeader.Controls.Add(cmbSortResults);
             pnlResultsHeader.Controls.Add(btnBackOverview);
 
@@ -830,6 +868,7 @@ namespace Hotel_Booking_System
         private void ShowWelcomeDashboard()
         {
             if (pnlWelcomeView == null || pnlResultsView == null) return;
+            PopulateDestinationCards();
             pnlResultsView.Visible = false;
             pnlWelcomeView.Visible = true;
             ResizePanel3Contents();
@@ -890,7 +929,16 @@ namespace Hotel_Booking_System
         {
             if (flpSearchResults == null) return;
 
+            string selectedType = cmbTypeFilter?.SelectedItem?.ToString() ?? "All Room Types";
             var sorted = new List<RoomItem>(_currentResults);
+
+            if (!string.IsNullOrEmpty(selectedType) && selectedType != "All Room Types")
+            {
+                sorted = sorted
+                    .Where(r => r.RoomType.Equals(selectedType, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
             switch (cmbSortResults.SelectedIndex)
             {
                 case 1:
@@ -971,6 +1019,7 @@ namespace Hotel_Booking_System
                 btnResetSearch.Click += (s, e) =>
                 {
                     cmbDestination.SelectedIndex = 0;
+                    if (cmbTypeFilter != null) cmbTypeFilter.SelectedIndex = 0;
                     adults = 1;
                     children = 0;
                     UpdateCounts();
@@ -1268,12 +1317,83 @@ namespace Hotel_Booking_System
 
             if (pnlResultsView != null && pnlResultsView.Visible && flpSearchResults != null)
             {
+                if (pnlResultsHeader != null && lblResultsTitle != null && lblResultsSubtitle != null)
+                {
+                    int textW = Math.Max(200, pnlResultsHeader.Width - 620);
+                    lblResultsTitle.Width = textW;
+                    lblResultsSubtitle.Width = textW;
+                }
+
                 int cardWidth = Math.Max(520, panel3.ClientSize.Width - 68);
                 foreach (Control c in flpSearchResults.Controls)
                 {
                     c.Width = cardWidth;
                 }
             }
+        }
+
+        private void InitializeDbStatusIndicator()
+        {
+            lblDbStatus = new Label
+            {
+                AutoSize = true,
+                Font = new Font("Segoe UI", 8.8F, FontStyle.Bold),
+                Padding = new Padding(10, 4, 10, 4),
+                Cursor = Cursors.Hand,
+                Top = 7,
+                UseMnemonic = false
+            };
+            lblDbStatus.Click += (s, e) =>
+            {
+                if (!DatabaseHelper.IsConnected)
+                {
+                    DatabaseHelper.InitializeDatabase();
+                    RefreshDbStatusIndicator();
+                    PopulateDestinationCards();
+                }
+
+                string msg = DatabaseHelper.IsConnected
+                    ? $"MySQL Database is ONLINE.\n\nServer: {DatabaseHelper.ServerHost}\nPort: {DatabaseHelper.ActivePort}\nDatabase: {DatabaseHelper.DatabaseName}"
+                    : $"MySQL Database is currently OFFLINE (Demo Mode).\n\nEnsure MySQL/XAMPP is running on port 3307 or 3306, then click this badge again to reconnect.";
+
+                MessageBox.Show(msg, "Database Connection Status", MessageBoxButtons.OK,
+                    DatabaseHelper.IsConnected ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            };
+            this.Controls.Add(lblDbStatus);
+            lblDbStatus.BringToFront();
+            RefreshDbStatusIndicator();
+        }
+
+        private void RefreshDbStatusIndicator()
+        {
+            if (lblDbStatus == null) return;
+            if (DatabaseHelper.IsConnected)
+            {
+                lblDbStatus.Text = $"● DB Online ({DatabaseHelper.DatabaseName}:{DatabaseHelper.ActivePort})";
+                lblDbStatus.ForeColor = Color.FromArgb(22, 130, 70);
+                lblDbStatus.BackColor = Color.FromArgb(232, 248, 240);
+            }
+            else
+            {
+                lblDbStatus.Text = "● Offline Demo Mode (Click to Retry)";
+                lblDbStatus.ForeColor = Color.FromArgb(165, 95, 10);
+                lblDbStatus.BackColor = Color.FromArgb(254, 243, 215);
+            }
+            PositionDbStatusPill();
+        }
+
+        private void PositionDbStatusPill()
+        {
+            if (lblDbStatus == null || pictureBox_min == null) return;
+            lblDbStatus.Left = Math.Max(380, pictureBox_min.Left - lblDbStatus.Width - 18);
+            lblDbStatus.Top = 6;
+        }
+
+        private void lblUserGreeting_Click(object? sender, EventArgs e)
+        {
+            if (!SessionManager.IsLoggedIn) return;
+            using var profileForm = new ProfileForm();
+            profileForm.ShowDialog(this);
         }
 
         #endregion
@@ -1286,7 +1406,7 @@ namespace Hotel_Booking_System
             {
                 btnSignIn.Visible = false;
                 pnlUserSession.Visible = true;
-                lblUserGreeting.Text = $"Hi, {SessionManager.CurrentUserName}";
+                lblUserGreeting.Text = $"👤 {SessionManager.CurrentUserName}";
 
                 if (SessionManager.CurrentUserRole == "Admin")
                 {
@@ -1320,6 +1440,7 @@ namespace Hotel_Booking_System
             pictureBox_close.Location = new Point(this.ClientSize.Width - 46, topBtnY);
             pictureBox_max.Location = new Point(this.ClientSize.Width - 90, topBtnY);
             pictureBox_min.Location = new Point(this.ClientSize.Width - 134, topBtnY);
+            PositionDbStatusPill();
 
             // 2. Adjust Navbar panel1 width and vertically center navigation items
             panel1.Location = new Point(0, 43);

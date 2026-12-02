@@ -1,4 +1,6 @@
 using System.Data;
+using System.Security.Cryptography;
+using System.Text;
 using MySqlConnector;
 
 namespace Hotel_Booking_System
@@ -313,6 +315,18 @@ namespace Hotel_Booking_System
         // USER AUTHENTICATION & REGISTRATION
         // ==========================================
 
+        public static string HashPassword(string password)
+        {
+            byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes(password ?? ""));
+            return Convert.ToHexStringLower(bytes);
+        }
+
+        private static bool VerifyPassword(string rawPassword, string storedHash)
+        {
+            if (string.IsNullOrEmpty(storedHash)) return false;
+            return storedHash == HashPassword(rawPassword) || storedHash == rawPassword;
+        }
+
         public static bool AuthenticateUser(string email, string password, string expectedRole, out UserAccount? user, out string errorMessage)
         {
             user = null;
@@ -333,7 +347,7 @@ namespace Hotel_Booking_System
                     string dbPassword = reader.GetString("password_hash");
                     string role = reader.GetString("role");
 
-                    if (dbPassword != password)
+                    if (!VerifyPassword(password, dbPassword))
                     {
                         errorMessage = "Invalid password. Please check your credentials.";
                         return false;
@@ -400,7 +414,7 @@ namespace Hotel_Booking_System
                 using var cmd = new MySqlCommand(insertQuery, conn);
                 cmd.Parameters.AddWithValue("@fullName", fullName);
                 cmd.Parameters.AddWithValue("@email", email);
-                cmd.Parameters.AddWithValue("@password", password);
+                cmd.Parameters.AddWithValue("@password", HashPassword(password));
                 cmd.Parameters.AddWithValue("@phone", phone);
 
                 newUserId = Convert.ToInt32(cmd.ExecuteScalar());
@@ -409,6 +423,90 @@ namespace Hotel_Booking_System
             catch (Exception ex)
             {
                 errorMessage = $"Registration failed: {ex.Message}";
+                return false;
+            }
+        }
+
+        public static UserAccount? GetUserById(int userId)
+        {
+            try
+            {
+                using var conn = GetConnection();
+                conn.Open();
+                string query = "SELECT id, full_name, email, phone, role FROM users WHERE id = @id LIMIT 1;";
+                using var cmd = new MySqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@id", userId);
+                using var reader = cmd.ExecuteReader();
+                if (reader.Read())
+                {
+                    return new UserAccount
+                    {
+                        Id = reader.GetInt32("id"),
+                        FullName = reader.GetString("full_name"),
+                        Email = reader.GetString("email"),
+                        Phone = reader.IsDBNull(reader.GetOrdinal("phone")) ? "" : reader.GetString("phone"),
+                        Role = reader.GetString("role")
+                    };
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        public static bool UpdateUserProfile(
+            int userId,
+            string fullName,
+            string phone,
+            string? currentPassword,
+            string? newPassword,
+            out string errorMessage)
+        {
+            errorMessage = "";
+            try
+            {
+                using var conn = GetConnection();
+                conn.Open();
+
+                if (!string.IsNullOrWhiteSpace(newPassword))
+                {
+                    string checkSql = "SELECT password_hash FROM users WHERE id = @id LIMIT 1;";
+                    using var checkCmd = new MySqlCommand(checkSql, conn);
+                    checkCmd.Parameters.AddWithValue("@id", userId);
+                    object? hashObj = checkCmd.ExecuteScalar();
+                    if (hashObj == null)
+                    {
+                        errorMessage = "User account not found.";
+                        return false;
+                    }
+
+                    string stored = hashObj.ToString() ?? "";
+                    if (!VerifyPassword(currentPassword ?? "", stored))
+                    {
+                        errorMessage = "Current password is incorrect.";
+                        return false;
+                    }
+
+                    string updWithPass = "UPDATE users SET full_name = @name, phone = @phone, password_hash = @pass WHERE id = @id;";
+                    using var cmd = new MySqlCommand(updWithPass, conn);
+                    cmd.Parameters.AddWithValue("@name", fullName.Trim());
+                    cmd.Parameters.AddWithValue("@phone", phone.Trim());
+                    cmd.Parameters.AddWithValue("@pass", HashPassword(newPassword));
+                    cmd.Parameters.AddWithValue("@id", userId);
+                    return cmd.ExecuteNonQuery() > 0;
+                }
+                else
+                {
+                    string updSql = "UPDATE users SET full_name = @name, phone = @phone WHERE id = @id;";
+                    using var cmd = new MySqlCommand(updSql, conn);
+                    cmd.Parameters.AddWithValue("@name", fullName.Trim());
+                    cmd.Parameters.AddWithValue("@phone", phone.Trim());
+                    cmd.Parameters.AddWithValue("@id", userId);
+                    return cmd.ExecuteNonQuery() > 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                errorMessage = ex.Message;
                 return false;
             }
         }
@@ -584,11 +682,16 @@ namespace Hotel_Booking_System
             }
             catch
             {
-                // Offline fallback filter
+                // Offline fallback filter (including offline date overlap check)
                 return GetFallbackRooms()
                     .Where(r => r.Status == "Available")
                     .Where(r => r.MaxAdults >= Math.Max(1, adults) && r.MaxChildren >= Math.Max(0, children))
                     .Where(r => !filterDest || r.Destination.Contains(destination.Trim(), StringComparison.OrdinalIgnoreCase))
+                    .Where(r => !hasDateRange || !_offlineBookings.Any(b =>
+                        b.RoomId == r.Id &&
+                        (b.BookingStatus == "Confirmed" || b.BookingStatus == "Checked In" || b.BookingStatus == "Checked-In") &&
+                        b.CheckInDate.Date < checkOut!.Value.Date &&
+                        b.CheckOutDate.Date > checkIn!.Value.Date))
                     .OrderBy(r => r.PricePerNight)
                     .ToList();
             }
@@ -1072,6 +1175,28 @@ namespace Hotel_Booking_System
 
                 using var trans = conn.BeginTransaction();
 
+                // Double-booking overlap guard
+                string overlapQuery = @"
+                    SELECT COUNT(*) FROM bookings
+                    WHERE room_id = @roomId
+                      AND booking_status IN ('Confirmed', 'Checked In', 'Checked-In')
+                      AND check_in_date < @checkOut
+                      AND check_out_date > @checkIn;";
+
+                using (var overlapCmd = new MySqlCommand(overlapQuery, conn, trans))
+                {
+                    overlapCmd.Parameters.AddWithValue("@roomId", roomId);
+                    overlapCmd.Parameters.AddWithValue("@checkIn", checkIn.Date);
+                    overlapCmd.Parameters.AddWithValue("@checkOut", checkOut.Date);
+                    long conflictCount = Convert.ToInt64(overlapCmd.ExecuteScalar());
+                    if (conflictCount > 0)
+                    {
+                        trans.Rollback();
+                        errorMessage = "This room is already booked for some or all of the selected dates. Please choose different dates or select another available suite.";
+                        return false;
+                    }
+                }
+
                 string insertBooking = @"
                     INSERT INTO bookings 
                     (booking_ref, user_id, room_id, guest_name, guest_email, guest_phone, check_in_date, check_out_date, total_nights, adults_count, children_count, rooms_count, total_amount, booking_status, booking_date)
@@ -1121,6 +1246,18 @@ namespace Hotel_Booking_System
             {
                 if (!IsConnected)
                 {
+                    bool hasConflict = _offlineBookings.Any(b =>
+                        b.RoomId == roomId &&
+                        (b.BookingStatus == "Confirmed" || b.BookingStatus == "Checked In" || b.BookingStatus == "Checked-In") &&
+                        b.CheckInDate.Date < checkOut.Date &&
+                        b.CheckOutDate.Date > checkIn.Date);
+
+                    if (hasConflict)
+                    {
+                        errorMessage = "This room is already booked for some or all of the selected dates. Please choose different dates or select another available suite.";
+                        return false;
+                    }
+
                     var roomInfo = GetFallbackRooms().FirstOrDefault(r => r.Id == roomId);
                     _offlineBookings.Insert(0, new BookingItem
                     {

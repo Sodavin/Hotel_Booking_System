@@ -36,6 +36,7 @@ namespace Hotel_Booking_System
 
             PopulateRoomAndGuestInfo();
             UpdatePriceSummary();
+            UpdatePaymentPanelVisibility();
         }
 
         private void PopulateRoomAndGuestInfo()
@@ -57,11 +58,21 @@ namespace Hotel_Booking_System
             {
                 txtFullName.Text = SessionManager.CurrentUserName;
                 txtEmail.Text = SessionManager.CurrentUserEmail;
-                var matchedUser = SessionManager.GetAllUsers()
-                    .FirstOrDefault(u => u.Email.Equals(SessionManager.CurrentUserEmail, StringComparison.OrdinalIgnoreCase));
-                if (matchedUser != null && !string.IsNullOrWhiteSpace(matchedUser.Phone))
+                txtCardHolder.Text = SessionManager.CurrentUserName;
+
+                var dbUser = DatabaseHelper.IsConnected ? DatabaseHelper.GetUserById(SessionManager.CurrentUserId) : null;
+                if (dbUser != null && !string.IsNullOrWhiteSpace(dbUser.Phone))
                 {
-                    txtPhone.Text = matchedUser.Phone;
+                    txtPhone.Text = dbUser.Phone;
+                }
+                else
+                {
+                    var matchedUser = SessionManager.GetAllUsers()
+                        .FirstOrDefault(u => u.Email.Equals(SessionManager.CurrentUserEmail, StringComparison.OrdinalIgnoreCase));
+                    if (matchedUser != null && !string.IsNullOrWhiteSpace(matchedUser.Phone))
+                    {
+                        txtPhone.Text = matchedUser.Phone;
+                    }
                 }
             }
         }
@@ -84,6 +95,15 @@ namespace Hotel_Booking_System
             lblBreakdownSubtotal.Text = $"Room Subtotal: $ {subtotal:N2}";
             lblBreakdownTax.Text = $"Taxes & Fees (10%): $ {tax:N2}";
             lblGrandTotal.Text = $"Total: $ {total:N2}";
+            lblKhqrAmount.Text = $"Amount Due: $ {total:N2}";
+        }
+
+        private void UpdatePaymentPanelVisibility()
+        {
+            pnlKhqrPreview.Visible = rbKHQR.Checked;
+            pnlCardInputs.Visible = rbCard.Checked;
+            pnlCashNote.Visible = rbCash.Checked;
+            if (rbKHQR.Checked) pnlKhqrGraphic.Invalidate();
         }
 
         private void dtpDates_ValueChanged(object sender, EventArgs e)
@@ -103,17 +123,62 @@ namespace Hotel_Booking_System
 
         private void PaymentMethod_CheckedChanged(object sender, EventArgs e)
         {
-            if (rbKHQR.Checked)
+            UpdatePaymentPanelVisibility();
+        }
+
+        private void pnlKhqrGraphic_Paint(object sender, PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            int w = pnlKhqrGraphic.Width;
+            int h = pnlKhqrGraphic.Height;
+
+            // Outer border & ABA KHQR signature red top banner
+            using var borderPen = new Pen(Color.FromArgb(205, 215, 230), 1.5f);
+            g.DrawRectangle(borderPen, 0, 0, w - 1, h - 1);
+
+            using var redBrush = new SolidBrush(Color.FromArgb(215, 28, 44));
+            g.FillRectangle(redBrush, 1, 1, w - 2, 22);
+
+            using var bannerFont = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            using var whiteBrush = new SolidBrush(Color.White);
+            var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+            g.DrawString("KHQR", bannerFont, whiteBrush, new RectangleF(0, 1, w, 22), sf);
+
+            // Deterministic QR-style pattern matrix
+            int gridOriginX = 15;
+            int gridOriginY = 30;
+            int cellSize = 6;
+            int cells = 15;
+            using var darkBrush = new SolidBrush(Color.FromArgb(20, 32, 52));
+
+            int seed = (_room.Id * 31) + dtpCheckIn.Value.Day;
+            for (int r = 0; r < cells; r++)
             {
-                lblPaymentHint.Text = "📲 Instant KHQR verification: An official booking confirmation & payment reference will be issued immediately.";
-            }
-            else if (rbCard.Checked)
-            {
-                lblPaymentHint.Text = "💳 Visa / Mastercard accepted: Securely processed with zero hidden foreign transaction fees.";
-            }
-            else
-            {
-                lblPaymentHint.Text = "🏨 Pay at Check-In: Reserve your suite now with free cancellation up to 24 hours before arrival.";
+                for (int c = 0; c < cells; c++)
+                {
+                    bool isTopLeftFinder = r < 4 && c < 4;
+                    bool isTopRightFinder = r < 4 && c >= cells - 4;
+                    bool isBottomLeftFinder = r >= cells - 4 && c < 4;
+
+                    bool draw = false;
+                    if (isTopLeftFinder || isTopRightFinder || isBottomLeftFinder)
+                    {
+                        int lr = r >= cells - 4 ? r - (cells - 4) : r;
+                        int lc = c >= cells - 4 ? c - (cells - 4) : c;
+                        draw = lr == 0 || lr == 3 || lc == 0 || lc == 3 || (lr == 1 && lc == 1) || (lr == 2 && lc == 2);
+                    }
+                    else
+                    {
+                        int hash = ((r * 17 + c * 29 + seed) * 13) % 7;
+                        draw = hash < 3;
+                    }
+
+                    if (draw)
+                    {
+                        g.FillRectangle(darkBrush, gridOriginX + c * cellSize, gridOriginY + r * cellSize, cellSize - 1, cellSize - 1);
+                    }
+                }
             }
         }
 
@@ -165,6 +230,18 @@ namespace Hotel_Booking_System
                 return;
             }
 
+            if (rbCard.Checked)
+            {
+                string digits = new string(txtCardNumber.Text.Where(char.IsDigit).ToArray());
+                if (string.IsNullOrWhiteSpace(txtCardHolder.Text) || digits.Length < 12 ||
+                    string.IsNullOrWhiteSpace(txtCardExpiry.Text) || txtCardCvv.Text.Trim().Length < 3)
+                {
+                    MessageBox.Show("Please complete the Cardholder Name, Card Number (min 12 digits), Expiry, and CVV.", "Card Details Incomplete", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtCardNumber.Focus();
+                    return;
+                }
+            }
+
             string paymentMethod = rbKHQR.Checked ? "ABA KHQR" : (rbCard.Checked ? "Credit Card" : "Pay at Hotel");
             var (nights, _, _, total) = CalculateTotals();
             int? userId = SessionManager.IsLoggedIn ? SessionManager.CurrentUserId : null;
@@ -190,26 +267,40 @@ namespace Hotel_Booking_System
             {
                 CreatedBookingRef = bookingRef;
                 SessionManager.TrackSessionBooking(bookingRef, email);
-                string nightLabel = nights == 1 ? "1 night" : $"{nights} nights";
-                MessageBox.Show(
-                    $"🎉 Reservation Confirmed!\n\n" +
-                    $"Booking Ref: {bookingRef}\n" +
-                    $"Room: {_room.RoomName} ({_room.RoomNumber})\n" +
-                    $"Destination: {_room.Destination}\n" +
-                    $"Dates: {dtpCheckIn.Value:MMM dd, yyyy} → {dtpCheckOut.Value:MMM dd, yyyy} ({nightLabel})\n" +
-                    $"Payment Method: {paymentMethod}\n" +
-                    $"Total Paid: $ {total:N2}\n\n" +
-                    $"You can view or manage your stay anytime under 'My Bookings'.",
-                    "GrandStay Booking Receipt",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+
+                var confirmedBooking = new BookingItem
+                {
+                    BookingRef = bookingRef,
+                    UserId = userId,
+                    RoomId = _room.Id,
+                    RoomName = _room.RoomName,
+                    RoomNumber = _room.RoomNumber,
+                    Destination = _room.Destination,
+                    GuestName = fullName,
+                    GuestEmail = email,
+                    GuestPhone = phone,
+                    CheckInDate = dtpCheckIn.Value.Date,
+                    CheckOutDate = dtpCheckOut.Value.Date,
+                    TotalNights = nights,
+                    AdultsCount = _adults,
+                    ChildrenCount = _children,
+                    RoomsCount = 1,
+                    TotalAmount = total,
+                    BookingStatus = "Confirmed",
+                    BookingDate = DateTime.Now,
+                    PaymentMethod = paymentMethod,
+                    PaymentStatus = rbCash.Checked ? "Pay at Check-In" : "Paid"
+                };
+
+                using var receipt = new ReceiptForm(confirmedBooking);
+                receipt.ShowDialog(this);
 
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }
             else
             {
-                MessageBox.Show($"Unable to complete reservation:\n{errorMessage}", "Booking Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Unable to complete reservation:\n{errorMessage}", "Booking Unavailable", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 

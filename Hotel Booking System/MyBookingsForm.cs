@@ -239,29 +239,8 @@ namespace Hotel_Booking_System
                 var detail = DatabaseHelper.GetBookingDetailsById(bId);
                 if (detail != null)
                 {
-                    string guestLine = $"{detail.AdultsCount} {(detail.AdultsCount == 1 ? "Adult" : "Adults")}" +
-                                       (detail.ChildrenCount > 0 ? $", {detail.ChildrenCount} {(detail.ChildrenCount == 1 ? "Child" : "Children")}" : "");
-                    string nightText = detail.TotalNights == 1 ? "1 night" : $"{detail.TotalNights} nights";
-
-                    MessageBox.Show(
-                        $"🏨 GRANDSTAY LUXURY HOTELS — OFFICIAL RECEIPT\n" +
-                        $"═════════════════════════════════════════════\n" +
-                        $"Booking Reference : {detail.BookingRef}\n" +
-                        $"Reservation Status: {detail.BookingStatus}\n" +
-                        $"Booked On         : {detail.BookingDate:MMM dd, yyyy hh:mm tt}\n\n" +
-                        $"Guest Name        : {detail.GuestName}\n" +
-                        $"Email             : {detail.GuestEmail}\n" +
-                        $"Phone             : {detail.GuestPhone}\n\n" +
-                        $"Room              : {detail.RoomName} ({detail.RoomNumber})\n" +
-                        $"Destination       : {detail.Destination}\n" +
-                        $"Stay Dates        : {detail.CheckInDate:MMM dd, yyyy} → {detail.CheckOutDate:MMM dd, yyyy} ({nightText})\n" +
-                        $"Party Size        : {guestLine}\n\n" +
-                        $"Payment Method    : {detail.PaymentMethod} ({detail.PaymentStatus})\n" +
-                        $"Total Amount Paid : $ {detail.TotalAmount:N2}\n" +
-                        $"═════════════════════════════════════════════",
-                        $"Receipt — {detail.BookingRef}",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
+                    using var receipt = new ReceiptForm(detail);
+                    receipt.ShowDialog(this);
                     return;
                 }
             }

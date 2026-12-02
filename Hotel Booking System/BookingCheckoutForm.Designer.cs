@@ -49,15 +49,35 @@ namespace Hotel_Booking_System
             rbKHQR = new RadioButton();
             rbCard = new RadioButton();
             rbCash = new RadioButton();
-            pnlPaymentHint = new Panel();
-            lblPaymentHint = new Label();
+            pnlPaymentDetails = new Panel();
+            pnlKhqrPreview = new Panel();
+            pnlKhqrGraphic = new Panel();
+            lblKhqrTitle = new Label();
+            lblKhqrMerchant = new Label();
+            lblKhqrAmount = new Label();
+            lblKhqrSub = new Label();
+            pnlCardInputs = new Panel();
+            lblCardNumber = new Label();
+            txtCardNumber = new TextBox();
+            lblCardExpiry = new Label();
+            txtCardExpiry = new TextBox();
+            lblCardCvv = new Label();
+            txtCardCvv = new TextBox();
+            lblCardHolder = new Label();
+            txtCardHolder = new TextBox();
+            pnlCashNote = new Panel();
+            lblCashTitle = new Label();
+            lblCashDesc = new Label();
             btnCancel = new Button();
             btnConfirmBooking = new Button();
             pnlHeader.SuspendLayout();
             pnlBody.SuspendLayout();
             pnlRoomSummary.SuspendLayout();
             pnlPriceCard.SuspendLayout();
-            pnlPaymentHint.SuspendLayout();
+            pnlPaymentDetails.SuspendLayout();
+            pnlKhqrPreview.SuspendLayout();
+            pnlCardInputs.SuspendLayout();
+            pnlCashNote.SuspendLayout();
             SuspendLayout();
             // 
             // pnlHeader
@@ -122,13 +142,13 @@ namespace Hotel_Booking_System
             pnlBody.Controls.Add(rbKHQR);
             pnlBody.Controls.Add(rbCard);
             pnlBody.Controls.Add(rbCash);
-            pnlBody.Controls.Add(pnlPaymentHint);
+            pnlBody.Controls.Add(pnlPaymentDetails);
             pnlBody.Controls.Add(btnCancel);
             pnlBody.Controls.Add(btnConfirmBooking);
             pnlBody.Dock = DockStyle.Fill;
             pnlBody.Location = new Point(0, 58);
             pnlBody.Name = "pnlBody";
-            pnlBody.Size = new Size(820, 672);
+            pnlBody.Size = new Size(820, 762);
             pnlBody.TabIndex = 1;
             // 
             // pnlRoomSummary
@@ -138,7 +158,7 @@ namespace Hotel_Booking_System
             pnlRoomSummary.Controls.Add(lblRoomTitle);
             pnlRoomSummary.Controls.Add(lblRoomMeta);
             pnlRoomSummary.Controls.Add(lblRoomAmenities);
-            pnlRoomSummary.Location = new Point(28, 20);
+            pnlRoomSummary.Location = new Point(28, 18);
             pnlRoomSummary.Name = "pnlRoomSummary";
             pnlRoomSummary.Size = new Size(764, 118);
             pnlRoomSummary.TabIndex = 0;
@@ -150,7 +170,7 @@ namespace Hotel_Booking_System
             lblRoomBadge.BackColor = Color.FromArgb(23, 45, 80);
             lblRoomBadge.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblRoomBadge.ForeColor = Color.FromArgb(244, 208, 63);
-            lblRoomBadge.Location = new Point(16, 14);
+            lblRoomBadge.Location = new Point(16, 12);
             lblRoomBadge.Name = "lblRoomBadge";
             lblRoomBadge.Padding = new Padding(8, 3, 8, 3);
             lblRoomBadge.Size = new Size(125, 25);
@@ -162,7 +182,7 @@ namespace Hotel_Booking_System
             lblRoomTitle.AutoSize = true;
             lblRoomTitle.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblRoomTitle.ForeColor = Color.FromArgb(23, 45, 80);
-            lblRoomTitle.Location = new Point(16, 44);
+            lblRoomTitle.Location = new Point(16, 42);
             lblRoomTitle.Name = "lblRoomTitle";
             lblRoomTitle.Size = new Size(340, 30);
             lblRoomTitle.TabIndex = 1;
@@ -173,7 +193,7 @@ namespace Hotel_Booking_System
             lblRoomMeta.AutoSize = true;
             lblRoomMeta.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblRoomMeta.ForeColor = Color.FromArgb(43, 108, 176);
-            lblRoomMeta.Location = new Point(16, 76);
+            lblRoomMeta.Location = new Point(16, 74);
             lblRoomMeta.Name = "lblRoomMeta";
             lblRoomMeta.Size = new Size(250, 21);
             lblRoomMeta.TabIndex = 2;
@@ -184,7 +204,7 @@ namespace Hotel_Booking_System
             lblRoomAmenities.AutoSize = true;
             lblRoomAmenities.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblRoomAmenities.ForeColor = Color.DimGray;
-            lblRoomAmenities.Location = new Point(16, 95);
+            lblRoomAmenities.Location = new Point(16, 94);
             lblRoomAmenities.Name = "lblRoomAmenities";
             lblRoomAmenities.Size = new Size(350, 20);
             lblRoomAmenities.TabIndex = 3;
@@ -195,7 +215,7 @@ namespace Hotel_Booking_System
             lblCheckIn.AutoSize = true;
             lblCheckIn.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblCheckIn.ForeColor = Color.FromArgb(23, 45, 80);
-            lblCheckIn.Location = new Point(28, 154);
+            lblCheckIn.Location = new Point(28, 150);
             lblCheckIn.Name = "lblCheckIn";
             lblCheckIn.Size = new Size(118, 21);
             lblCheckIn.TabIndex = 1;
@@ -205,7 +225,7 @@ namespace Hotel_Booking_System
             // 
             dtpCheckIn.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
             dtpCheckIn.Format = DateTimePickerFormat.Short;
-            dtpCheckIn.Location = new Point(28, 178);
+            dtpCheckIn.Location = new Point(28, 174);
             dtpCheckIn.Name = "dtpCheckIn";
             dtpCheckIn.Size = new Size(210, 30);
             dtpCheckIn.TabIndex = 2;
@@ -216,7 +236,7 @@ namespace Hotel_Booking_System
             lblCheckOut.AutoSize = true;
             lblCheckOut.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblCheckOut.ForeColor = Color.FromArgb(23, 45, 80);
-            lblCheckOut.Location = new Point(256, 154);
+            lblCheckOut.Location = new Point(256, 150);
             lblCheckOut.Name = "lblCheckOut";
             lblCheckOut.Size = new Size(131, 21);
             lblCheckOut.TabIndex = 3;
@@ -226,7 +246,7 @@ namespace Hotel_Booking_System
             // 
             dtpCheckOut.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
             dtpCheckOut.Format = DateTimePickerFormat.Short;
-            dtpCheckOut.Location = new Point(256, 178);
+            dtpCheckOut.Location = new Point(256, 174);
             dtpCheckOut.Name = "dtpCheckOut";
             dtpCheckOut.Size = new Size(210, 30);
             dtpCheckOut.TabIndex = 4;
@@ -237,7 +257,7 @@ namespace Hotel_Booking_System
             lblGuestTitle.AutoSize = true;
             lblGuestTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblGuestTitle.ForeColor = Color.FromArgb(23, 45, 80);
-            lblGuestTitle.Location = new Point(28, 224);
+            lblGuestTitle.Location = new Point(28, 220);
             lblGuestTitle.Name = "lblGuestTitle";
             lblGuestTitle.Size = new Size(165, 25);
             lblGuestTitle.TabIndex = 5;
@@ -248,7 +268,7 @@ namespace Hotel_Booking_System
             lblFullName.AutoSize = true;
             lblFullName.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblFullName.ForeColor = Color.FromArgb(60, 75, 95);
-            lblFullName.Location = new Point(28, 256);
+            lblFullName.Location = new Point(28, 252);
             lblFullName.Name = "lblFullName";
             lblFullName.Size = new Size(99, 21);
             lblFullName.TabIndex = 6;
@@ -257,7 +277,7 @@ namespace Hotel_Booking_System
             // txtFullName
             // 
             txtFullName.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtFullName.Location = new Point(28, 280);
+            txtFullName.Location = new Point(28, 276);
             txtFullName.Name = "txtFullName";
             txtFullName.PlaceholderText = "e.g. Sokha Vann";
             txtFullName.Size = new Size(438, 30);
@@ -268,7 +288,7 @@ namespace Hotel_Booking_System
             lblEmail.AutoSize = true;
             lblEmail.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblEmail.ForeColor = Color.FromArgb(60, 75, 95);
-            lblEmail.Location = new Point(28, 322);
+            lblEmail.Location = new Point(28, 318);
             lblEmail.Name = "lblEmail";
             lblEmail.Size = new Size(129, 21);
             lblEmail.TabIndex = 8;
@@ -277,7 +297,7 @@ namespace Hotel_Booking_System
             // txtEmail
             // 
             txtEmail.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtEmail.Location = new Point(28, 346);
+            txtEmail.Location = new Point(28, 342);
             txtEmail.Name = "txtEmail";
             txtEmail.PlaceholderText = "e.g. guest@example.com";
             txtEmail.Size = new Size(438, 30);
@@ -288,7 +308,7 @@ namespace Hotel_Booking_System
             lblPhone.AutoSize = true;
             lblPhone.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblPhone.ForeColor = Color.FromArgb(60, 75, 95);
-            lblPhone.Location = new Point(28, 388);
+            lblPhone.Location = new Point(28, 384);
             lblPhone.Name = "lblPhone";
             lblPhone.Size = new Size(134, 21);
             lblPhone.TabIndex = 10;
@@ -297,7 +317,7 @@ namespace Hotel_Booking_System
             // txtPhone
             // 
             txtPhone.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtPhone.Location = new Point(28, 412);
+            txtPhone.Location = new Point(28, 408);
             txtPhone.Name = "txtPhone";
             txtPhone.PlaceholderText = "e.g. +855 12 345 678";
             txtPhone.Size = new Size(438, 30);
@@ -311,7 +331,7 @@ namespace Hotel_Booking_System
             pnlPriceCard.Controls.Add(lblBreakdownSubtotal);
             pnlPriceCard.Controls.Add(lblBreakdownTax);
             pnlPriceCard.Controls.Add(lblGrandTotal);
-            pnlPriceCard.Location = new Point(494, 154);
+            pnlPriceCard.Location = new Point(494, 150);
             pnlPriceCard.Name = "pnlPriceCard";
             pnlPriceCard.Size = new Size(298, 224);
             pnlPriceCard.TabIndex = 12;
@@ -377,7 +397,7 @@ namespace Hotel_Booking_System
             lblPaymentHeader.AutoSize = true;
             lblPaymentHeader.Font = new Font("Segoe UI", 11F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblPaymentHeader.ForeColor = Color.FromArgb(23, 45, 80);
-            lblPaymentHeader.Location = new Point(28, 460);
+            lblPaymentHeader.Location = new Point(28, 454);
             lblPaymentHeader.Name = "lblPaymentHeader";
             lblPaymentHeader.Size = new Size(155, 25);
             lblPaymentHeader.TabIndex = 13;
@@ -390,7 +410,7 @@ namespace Hotel_Booking_System
             rbKHQR.Cursor = Cursors.Hand;
             rbKHQR.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
             rbKHQR.ForeColor = Color.FromArgb(23, 45, 80);
-            rbKHQR.Location = new Point(28, 494);
+            rbKHQR.Location = new Point(28, 486);
             rbKHQR.Name = "rbKHQR";
             rbKHQR.Size = new Size(165, 27);
             rbKHQR.TabIndex = 14;
@@ -405,7 +425,7 @@ namespace Hotel_Booking_System
             rbCard.Cursor = Cursors.Hand;
             rbCard.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
             rbCard.ForeColor = Color.FromArgb(23, 45, 80);
-            rbCard.Location = new Point(230, 494);
+            rbCard.Location = new Point(230, 486);
             rbCard.Name = "rbCard";
             rbCard.Size = new Size(192, 27);
             rbCard.TabIndex = 15;
@@ -419,7 +439,7 @@ namespace Hotel_Booking_System
             rbCash.Cursor = Cursors.Hand;
             rbCash.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
             rbCash.ForeColor = Color.FromArgb(23, 45, 80);
-            rbCash.Location = new Point(450, 494);
+            rbCash.Location = new Point(450, 486);
             rbCash.Name = "rbCash";
             rbCash.Size = new Size(150, 27);
             rbCash.TabIndex = 16;
@@ -427,26 +447,219 @@ namespace Hotel_Booking_System
             rbCash.UseVisualStyleBackColor = true;
             rbCash.CheckedChanged += PaymentMethod_CheckedChanged;
             // 
-            // pnlPaymentHint
+            // pnlPaymentDetails
             // 
-            pnlPaymentHint.BackColor = Color.FromArgb(242, 247, 255);
-            pnlPaymentHint.Controls.Add(lblPaymentHint);
-            pnlPaymentHint.Location = new Point(28, 530);
-            pnlPaymentHint.Name = "pnlPaymentHint";
-            pnlPaymentHint.Size = new Size(764, 52);
-            pnlPaymentHint.TabIndex = 17;
-            pnlPaymentHint.Paint += pnlCardBorder_Paint;
+            pnlPaymentDetails.BackColor = Color.FromArgb(245, 248, 253);
+            pnlPaymentDetails.Controls.Add(pnlKhqrPreview);
+            pnlPaymentDetails.Controls.Add(pnlCardInputs);
+            pnlPaymentDetails.Controls.Add(pnlCashNote);
+            pnlPaymentDetails.Location = new Point(28, 524);
+            pnlPaymentDetails.Name = "pnlPaymentDetails";
+            pnlPaymentDetails.Size = new Size(764, 152);
+            pnlPaymentDetails.TabIndex = 17;
+            pnlPaymentDetails.Paint += pnlCardBorder_Paint;
             // 
-            // lblPaymentHint
+            // pnlKhqrPreview
             // 
-            lblPaymentHint.AutoSize = true;
-            lblPaymentHint.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblPaymentHint.ForeColor = Color.FromArgb(23, 45, 80);
-            lblPaymentHint.Location = new Point(14, 15);
-            lblPaymentHint.Name = "lblPaymentHint";
-            lblPaymentHint.Size = new Size(680, 21);
-            lblPaymentHint.TabIndex = 0;
-            lblPaymentHint.Text = "📲 Instant KHQR verification: A confirmation receipt & QR reference will be generated immediately.";
+            pnlKhqrPreview.BackColor = Color.Transparent;
+            pnlKhqrPreview.Controls.Add(pnlKhqrGraphic);
+            pnlKhqrPreview.Controls.Add(lblKhqrTitle);
+            pnlKhqrPreview.Controls.Add(lblKhqrMerchant);
+            pnlKhqrPreview.Controls.Add(lblKhqrAmount);
+            pnlKhqrPreview.Controls.Add(lblKhqrSub);
+            pnlKhqrPreview.Dock = DockStyle.Fill;
+            pnlKhqrPreview.Location = new Point(0, 0);
+            pnlKhqrPreview.Name = "pnlKhqrPreview";
+            pnlKhqrPreview.Size = new Size(764, 152);
+            pnlKhqrPreview.TabIndex = 0;
+            // 
+            // pnlKhqrGraphic
+            // 
+            pnlKhqrGraphic.BackColor = Color.White;
+            pnlKhqrGraphic.Location = new Point(18, 12);
+            pnlKhqrGraphic.Name = "pnlKhqrGraphic";
+            pnlKhqrGraphic.Size = new Size(122, 128);
+            pnlKhqrGraphic.TabIndex = 0;
+            pnlKhqrGraphic.Paint += pnlKhqrGraphic_Paint;
+            // 
+            // lblKhqrTitle
+            // 
+            lblKhqrTitle.AutoSize = true;
+            lblKhqrTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblKhqrTitle.ForeColor = Color.FromArgb(23, 45, 80);
+            lblKhqrTitle.Location = new Point(160, 16);
+            lblKhqrTitle.Name = "lblKhqrTitle";
+            lblKhqrTitle.Size = new Size(340, 25);
+            lblKhqrTitle.TabIndex = 1;
+            lblKhqrTitle.Text = "Scan with ABA Mobile or Bakong KHQR";
+            // 
+            // lblKhqrMerchant
+            // 
+            lblKhqrMerchant.AutoSize = true;
+            lblKhqrMerchant.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblKhqrMerchant.ForeColor = Color.DimGray;
+            lblKhqrMerchant.Location = new Point(160, 48);
+            lblKhqrMerchant.Name = "lblKhqrMerchant";
+            lblKhqrMerchant.Size = new Size(310, 21);
+            lblKhqrMerchant.TabIndex = 2;
+            lblKhqrMerchant.Text = "Merchant: GRANDSTAY CAMBODIA LUXURY";
+            // 
+            // lblKhqrAmount
+            // 
+            lblKhqrAmount.AutoSize = true;
+            lblKhqrAmount.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblKhqrAmount.ForeColor = Color.FromArgb(192, 30, 46);
+            lblKhqrAmount.Location = new Point(160, 76);
+            lblKhqrAmount.Name = "lblKhqrAmount";
+            lblKhqrAmount.Size = new Size(210, 28);
+            lblKhqrAmount.TabIndex = 3;
+            lblKhqrAmount.Text = "Amount Due: $ 203.50";
+            // 
+            // lblKhqrSub
+            // 
+            lblKhqrSub.AutoSize = true;
+            lblKhqrSub.Font = new Font("Segoe UI", 8.8F, FontStyle.Italic, GraphicsUnit.Point, 0);
+            lblKhqrSub.ForeColor = Color.FromArgb(43, 108, 176);
+            lblKhqrSub.Location = new Point(160, 112);
+            lblKhqrSub.Name = "lblKhqrSub";
+            lblKhqrSub.Size = new Size(460, 20);
+            lblKhqrSub.TabIndex = 4;
+            lblKhqrSub.Text = "✓ Official receipt & confirmation code issued immediately after confirmation.";
+            // 
+            // pnlCardInputs
+            // 
+            pnlCardInputs.BackColor = Color.Transparent;
+            pnlCardInputs.Controls.Add(lblCardHolder);
+            pnlCardInputs.Controls.Add(txtCardHolder);
+            pnlCardInputs.Controls.Add(lblCardNumber);
+            pnlCardInputs.Controls.Add(txtCardNumber);
+            pnlCardInputs.Controls.Add(lblCardExpiry);
+            pnlCardInputs.Controls.Add(txtCardExpiry);
+            pnlCardInputs.Controls.Add(lblCardCvv);
+            pnlCardInputs.Controls.Add(txtCardCvv);
+            pnlCardInputs.Dock = DockStyle.Fill;
+            pnlCardInputs.Location = new Point(0, 0);
+            pnlCardInputs.Name = "pnlCardInputs";
+            pnlCardInputs.Size = new Size(764, 152);
+            pnlCardInputs.TabIndex = 1;
+            pnlCardInputs.Visible = false;
+            // 
+            // lblCardHolder
+            // 
+            lblCardHolder.AutoSize = true;
+            lblCardHolder.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblCardHolder.ForeColor = Color.FromArgb(23, 45, 80);
+            lblCardHolder.Location = new Point(20, 14);
+            lblCardHolder.Name = "lblCardHolder";
+            lblCardHolder.Size = new Size(145, 20);
+            lblCardHolder.TabIndex = 0;
+            lblCardHolder.Text = "Cardholder Name: *";
+            // 
+            // txtCardHolder
+            // 
+            txtCardHolder.Font = new Font("Segoe UI", 9.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            txtCardHolder.Location = new Point(20, 38);
+            txtCardHolder.Name = "txtCardHolder";
+            txtCardHolder.PlaceholderText = "Name on card";
+            txtCardHolder.Size = new Size(340, 29);
+            txtCardHolder.TabIndex = 1;
+            // 
+            // lblCardNumber
+            // 
+            lblCardNumber.AutoSize = true;
+            lblCardNumber.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblCardNumber.ForeColor = Color.FromArgb(23, 45, 80);
+            lblCardNumber.Location = new Point(20, 78);
+            lblCardNumber.Name = "lblCardNumber";
+            lblCardNumber.Size = new Size(125, 20);
+            lblCardNumber.TabIndex = 2;
+            lblCardNumber.Text = "Card Number: *";
+            // 
+            // txtCardNumber
+            // 
+            txtCardNumber.Font = new Font("Segoe UI", 9.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            txtCardNumber.Location = new Point(20, 102);
+            txtCardNumber.MaxLength = 19;
+            txtCardNumber.Name = "txtCardNumber";
+            txtCardNumber.PlaceholderText = "4242 4242 4242 4242";
+            txtCardNumber.Size = new Size(340, 29);
+            txtCardNumber.TabIndex = 3;
+            // 
+            // lblCardExpiry
+            // 
+            lblCardExpiry.AutoSize = true;
+            lblCardExpiry.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblCardExpiry.ForeColor = Color.FromArgb(23, 45, 80);
+            lblCardExpiry.Location = new Point(390, 78);
+            lblCardExpiry.Name = "lblCardExpiry";
+            lblCardExpiry.Size = new Size(125, 20);
+            lblCardExpiry.TabIndex = 4;
+            lblCardExpiry.Text = "Expiry (MM/YY): *";
+            // 
+            // txtCardExpiry
+            // 
+            txtCardExpiry.Font = new Font("Segoe UI", 9.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            txtCardExpiry.Location = new Point(390, 102);
+            txtCardExpiry.MaxLength = 5;
+            txtCardExpiry.Name = "txtCardExpiry";
+            txtCardExpiry.PlaceholderText = "12/28";
+            txtCardExpiry.Size = new Size(165, 29);
+            txtCardExpiry.TabIndex = 5;
+            // 
+            // lblCardCvv
+            // 
+            lblCardCvv.AutoSize = true;
+            lblCardCvv.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblCardCvv.ForeColor = Color.FromArgb(23, 45, 80);
+            lblCardCvv.Location = new Point(575, 78);
+            lblCardCvv.Name = "lblCardCvv";
+            lblCardCvv.Size = new Size(55, 20);
+            lblCardCvv.TabIndex = 6;
+            lblCardCvv.Text = "CVV: *";
+            // 
+            // txtCardCvv
+            // 
+            txtCardCvv.Font = new Font("Segoe UI", 9.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            txtCardCvv.Location = new Point(575, 102);
+            txtCardCvv.MaxLength = 4;
+            txtCardCvv.Name = "txtCardCvv";
+            txtCardCvv.PlaceholderText = "123";
+            txtCardCvv.Size = new Size(165, 29);
+            txtCardCvv.TabIndex = 7;
+            txtCardCvv.UseSystemPasswordChar = true;
+            // 
+            // pnlCashNote
+            // 
+            pnlCashNote.BackColor = Color.Transparent;
+            pnlCashNote.Controls.Add(lblCashTitle);
+            pnlCashNote.Controls.Add(lblCashDesc);
+            pnlCashNote.Dock = DockStyle.Fill;
+            pnlCashNote.Location = new Point(0, 0);
+            pnlCashNote.Name = "pnlCashNote";
+            pnlCashNote.Size = new Size(764, 152);
+            pnlCashNote.TabIndex = 2;
+            pnlCashNote.Visible = false;
+            // 
+            // lblCashTitle
+            // 
+            lblCashTitle.AutoSize = true;
+            lblCashTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblCashTitle.ForeColor = Color.FromArgb(23, 45, 80);
+            lblCashTitle.Location = new Point(22, 26);
+            lblCashTitle.Name = "lblCashTitle";
+            lblCashTitle.Size = new Size(275, 25);
+            lblCashTitle.TabIndex = 0;
+            lblCashTitle.Text = "🏨 Pay on Arrival at Front Desk";
+            // 
+            // lblCashDesc
+            // 
+            lblCashDesc.Font = new Font("Segoe UI", 9.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblCashDesc.ForeColor = Color.DimGray;
+            lblCashDesc.Location = new Point(22, 62);
+            lblCashDesc.Name = "lblCashDesc";
+            lblCashDesc.Size = new Size(710, 62);
+            lblCashDesc.TabIndex = 1;
+            lblCashDesc.Text = "Reserve your suite now with zero upfront charge. Settle in USD, KHR, or Card at check-in.\r\nFree cancellation or modification up to 24 hours prior to arrival.";
             // 
             // btnCancel
             // 
@@ -456,7 +669,7 @@ namespace Hotel_Booking_System
             btnCancel.FlatStyle = FlatStyle.Flat;
             btnCancel.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnCancel.ForeColor = Color.FromArgb(100, 115, 135);
-            btnCancel.Location = new Point(428, 602);
+            btnCancel.Location = new Point(428, 696);
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(140, 46);
             btnCancel.TabIndex = 18;
@@ -473,7 +686,7 @@ namespace Hotel_Booking_System
             btnConfirmBooking.FlatStyle = FlatStyle.Flat;
             btnConfirmBooking.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnConfirmBooking.ForeColor = Color.White;
-            btnConfirmBooking.Location = new Point(584, 602);
+            btnConfirmBooking.Location = new Point(584, 696);
             btnConfirmBooking.Name = "btnConfirmBooking";
             btnConfirmBooking.Size = new Size(208, 46);
             btnConfirmBooking.TabIndex = 19;
@@ -486,7 +699,7 @@ namespace Hotel_Booking_System
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(215, 225, 238);
-            ClientSize = new Size(820, 730);
+            ClientSize = new Size(820, 820);
             Controls.Add(pnlBody);
             Controls.Add(pnlHeader);
             FormBorderStyle = FormBorderStyle.None;
@@ -501,8 +714,13 @@ namespace Hotel_Booking_System
             pnlRoomSummary.PerformLayout();
             pnlPriceCard.ResumeLayout(false);
             pnlPriceCard.PerformLayout();
-            pnlPaymentHint.ResumeLayout(false);
-            pnlPaymentHint.PerformLayout();
+            pnlPaymentDetails.ResumeLayout(false);
+            pnlKhqrPreview.ResumeLayout(false);
+            pnlKhqrPreview.PerformLayout();
+            pnlCardInputs.ResumeLayout(false);
+            pnlCardInputs.PerformLayout();
+            pnlCashNote.ResumeLayout(false);
+            pnlCashNote.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -538,8 +756,25 @@ namespace Hotel_Booking_System
         private RadioButton rbKHQR;
         private RadioButton rbCard;
         private RadioButton rbCash;
-        private Panel pnlPaymentHint;
-        private Label lblPaymentHint;
+        private Panel pnlPaymentDetails;
+        private Panel pnlKhqrPreview;
+        private Panel pnlKhqrGraphic;
+        private Label lblKhqrTitle;
+        private Label lblKhqrMerchant;
+        private Label lblKhqrAmount;
+        private Label lblKhqrSub;
+        private Panel pnlCardInputs;
+        private Label lblCardHolder;
+        private TextBox txtCardHolder;
+        private Label lblCardNumber;
+        private TextBox txtCardNumber;
+        private Label lblCardExpiry;
+        private TextBox txtCardExpiry;
+        private Label lblCardCvv;
+        private TextBox txtCardCvv;
+        private Panel pnlCashNote;
+        private Label lblCashTitle;
+        private Label lblCashDesc;
         private Button btnCancel;
         private Button btnConfirmBooking;
     }
